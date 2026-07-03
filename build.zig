@@ -469,6 +469,7 @@ pub fn build(b: *std.Build) void {
             .service_msgs = ros_libraries.service_msgs,
             .builtin_interfaces = ros_libraries.builtin_interfaces,
             .rcl_interfaces = ros_libraries.rcl_interfaces,
+            .rcl_logging_spdlog = ros_libraries.rcl_logging_spdlog,
         },
     );
 

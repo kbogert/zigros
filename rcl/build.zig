@@ -22,6 +22,7 @@ pub const Deps = struct {
     service_msgs: Interface,
     builtin_interfaces: Interface,
     rcl_interfaces: Interface,
+    rcl_logging_spdlog: *Compile,
 };
 
 pub const Artifacts = struct {
