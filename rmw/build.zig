@@ -35,12 +35,14 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps) *Compile {
         lib.link_data_sections = true;
     }
 
-    lib.linkLibC();
-    lib.addIncludePath(upstream.path("rmw/include"));
+//    lib.linkLibC();
+    lib.root_module.link_libc = true;
+//    lib.addIncludePath(upstream.path("rmw/include"));
+    lib.root_module.addIncludePath(upstream.path("rmw/include"));
 
     zigros.linkDependencyStruct(lib.root_module, deps, .c);
 
-    lib.addCSourceFiles(.{
+    lib.root_module.addCSourceFiles(.{
         .root = upstream.path("rmw"),
         .files = &.{
             "src/allocators.c",

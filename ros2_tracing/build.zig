@@ -34,7 +34,7 @@ pub fn build(b: *std.Build) std.Build.LazyPath {
         .{ .include_extensions = &.{ ".h", ".hpp" } },
     );
 
-    _ = artifact.addCopyFile(config.getOutput(), "tracetools/config.h");
+    _ = artifact.addCopyFile(config.getOutputFile(), "tracetools/config.h");
 
     b.installDirectory(.{
         .source_dir = artifact.getDirectory(),

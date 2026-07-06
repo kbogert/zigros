@@ -51,7 +51,8 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps, build_deps: B
         rmw_dds_common.link_data_sections = true;
     }
 
-    rmw_dds_common.linkLibCpp();
+//    rmw_dds_common.linkLibCpp();
+    rmw_dds_common.root_module.link_libcpp = true;
     zigros.linkDependencyStruct(rmw_dds_common.root_module, deps, .cpp);
 
     // Generate interfaces that the rmw_dds_common artifact depensd on
@@ -69,11 +70,13 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps, build_deps: B
         "msg/ParticipantEntitiesInfo.msg",
     });
 
-    rmw_dds_common.linkLibrary(interface_generator.artifacts.c);
+//    rmw_dds_common.linkLibrary(interface_generator.artifacts.c);
+    rmw_dds_common.root_module.linkLibrary(interface_generator.artifacts.c);
 
-    rmw_dds_common.addIncludePath(upstream.path("rmw_dds_common/include"));
+//    rmw_dds_common.addIncludePath(upstream.path("rmw_dds_common/include"));
+    rmw_dds_common.root_module.addIncludePath(upstream.path("rmw_dds_common/include"));
 
-    rmw_dds_common.addCSourceFiles(.{
+    rmw_dds_common.root_module.addCSourceFiles(.{
         .root = upstream.path("rmw_dds_common"),
         .files = &.{
             "src/context.cpp",

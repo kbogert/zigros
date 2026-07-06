@@ -47,12 +47,13 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps) *Compile {
         lib.link_data_sections = true;
     }
 
-    lib.linkLibCpp();
+//    lib.linkLibCpp();
+    lib.root_module.link_libcpp = true;
 
     zigros.linkDependencyStruct(lib.root_module, deps, .cpp);
 
-    lib.addIncludePath(upstream.path("rmw_cyclonedds/rmw_cyclonedds_cpp/src"));
-    lib.addCSourceFiles(.{
+    lib.root_module.addIncludePath(upstream.path("rmw_cyclonedds/rmw_cyclonedds_cpp/src"));
+    lib.root_module.addCSourceFiles(.{
         .root = upstream.path("rmw_cyclonedds_cpp/"),
         .files = &.{
             "src/rmw_get_network_flow_endpoints.cpp",

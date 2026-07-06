@@ -17,15 +17,15 @@ pub fn linkDependencyStruct(module: *std.Build.Module, dependencies: anytype, la
         else => @compileError("dependency type must be a struct"),
     };
     const deps_info = @typeInfo(@TypeOf(dependencies)).@"struct";
-    inline for (deps_info.fields) |field| {
-        if (field.type == *std.Build.Step.Compile) {
-            module.linkLibrary(@field(dependencies, field.name));
-        } else if (field.type == std.Build.LazyPath) {
-            module.addIncludePath(@field(dependencies, field.name));
-        } else if (field.type == Interface) {
+    inline for (deps_info.field_names, deps_info.field_types) |field_name, field_type| {
+        if (field_type == *std.Build.Step.Compile) {
+            module.linkLibrary(@field(dependencies, field_name));
+        } else if (field_type == std.Build.LazyPath) {
+            module.addIncludePath(@field(dependencies, field_name));
+        } else if (field_type == Interface) {
             switch (lang) {
-                .c => module.linkLibrary(@field(dependencies, field.name).c),
-                .cpp => module.linkLibrary(@field(dependencies, field.name).cpp),
+                .c => module.linkLibrary(@field(dependencies, field_name).c),
+                .cpp => module.linkLibrary(@field(dependencies, field_name).cpp),
             }
         }
     }
@@ -38,22 +38,22 @@ pub fn linkDependencyStructForwardIncludes(compile: *std.Build.Step.Compile, dep
         else => @compileError("dependency type must be a struct"),
     };
     const deps_info = @typeInfo(@TypeOf(dependencies)).@"struct";
-    inline for (deps_info.fields) |field| {
-        if (field.type == *std.Build.Step.Compile) {
-            compile.linkLibrary(@field(dependencies, field.name));
-            compile.installLibraryHeaders(@field(dependencies, field.name));
-        } else if (field.type == std.Build.LazyPath) {
-            compile.addIncludePath(@field(dependencies, field.name));
-            compile.installHeadersDirectory(@field(dependencies, field.name), "", .{ .include_extensions = &.{ ".h", ".hpp" } });
-        } else if (field.type == Interface) {
+    inline for (deps_info.field_names, deps_info.field_types) |field_name, field_type| {
+        if (field_type == *std.Build.Step.Compile) {
+            compile.root_module.linkLibrary(@field(dependencies, field_name));
+            compile.installLibraryHeaders(@field(dependencies, field_name));
+        } else if (field_type == std.Build.LazyPath) {
+            compile.root_module.addIncludePath(@field(dependencies, field_name));
+            compile.installHeadersDirectory(@field(dependencies, field_name), "", .{ .include_extensions = &.{ ".h", ".hpp" } });
+        } else if (field_type == Interface) {
             switch (lang) {
                 .c => {
-                    compile.linkLibrary(@field(dependencies, field.name).c);
-                    compile.installLibraryHeaders(@field(dependencies, field.name).c);
+                    compile.root_module.linkLibrary(@field(dependencies, field_name).c);
+                    compile.installLibraryHeaders(@field(dependencies, field_name).c);
                 },
                 .cpp => {
-                    compile.linkLibrary(@field(dependencies, field.name).cpp);
-                    compile.installLibraryHeaders(@field(dependencies, field.name).c);
+                    compile.root_module.linkLibrary(@field(dependencies, field_name).cpp);
+                    compile.installLibraryHeaders(@field(dependencies, field_name).c);
                 },
             }
         }

@@ -27,16 +27,18 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs) *Compile {
         ament_index_cpp.link_data_sections = true;
     }
 
-    ament_index_cpp.linkLibCpp();
+//    ament_index_cpp.linkLibCpp();
+    ament_index_cpp.root_module.link_libcpp = true;
 
-    ament_index_cpp.addIncludePath(upstream.path("ament_index_cpp/include"));
+//    ament_index_cpp.addIncludePath(upstream.path("ament_index_cpp/include"));
+    ament_index_cpp.root_module.addIncludePath(upstream.path("ament_index_cpp/include"));
     ament_index_cpp.installHeadersDirectory(
         upstream.path("ament_index_cpp/include"),
         "",
         .{ .include_extensions = &.{ ".h", ".hpp" } },
     );
 
-    ament_index_cpp.addCSourceFiles(.{
+    ament_index_cpp.root_module.addCSourceFiles(.{
         .root = upstream.path("ament_index_cpp"),
         .files = &.{
             "src/get_package_prefix.cpp",

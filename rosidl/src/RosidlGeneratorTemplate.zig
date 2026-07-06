@@ -149,8 +149,15 @@ pub fn CodeGenerator(
             ) catch @panic("OOM")); // use generator name and package name for uniquness
 
             to_return.package_name = b.dupe(package_name);
-            const package_name_upper = b.dupe(package_name);
-            _ = std.ascii.upperString(package_name_upper, package_name_upper);
+
+//            const package_name_upper = b.dupe(package_name);
+//            _ = std.ascii.upperString(package_name_upper, package_name_upper);
+
+            const package_name_upper = std.ascii.allocUpperString(b.allocator, b.dupe(package_name)) catch @panic("OOM");
+//            defer b.allocator.free(package_name_upper);
+//std.debug.print("Package {s} Upper: {s}\n", .{package_name, package_name_upper}); 
+//            var package_name_upper: []u8 = b.allocator.dupe(b.allocator, package_name) catch @panic("OOM");
+//            _ = std.ascii.upperString(&package_name_upper, package_name_upper);
 
             var python_paths: std.ArrayList(std.Build.LazyPath) = .empty;
             defer python_paths.deinit(b.allocator);
@@ -242,7 +249,7 @@ pub fn CodeGenerator(
             }
 
             to_return.artifact = artifact;
-            to_return.artifact.addIncludePath(to_return.generator_output);
+            to_return.artifact.root_module.addIncludePath(to_return.generator_output);
             to_return.artifact.installHeadersDirectory(
                 to_return.generator_output,
                 "",
@@ -321,17 +328,17 @@ pub fn CodeGenerator(
 
                     switch (code_type) {
                         .c => {
-                            self.artifact.addCSourceFiles(.{
+                            self.artifact.root_module.addCSourceFiles(.{
                                 .root = self.generator_output,
                                 .files = c_files.items,
                                 .flags = if (visibility_control != null) &.{
                                     "-fvisibility=hidden",
                                 } else &.{},
                             });
-                            self.artifact.linkLibC();
+                            self.artifact.root_module.link_libc = true;
                         },
                         .cpp => {
-                            self.artifact.addCSourceFiles(.{
+                            self.artifact.root_module.addCSourceFiles(.{
                                 .root = self.generator_output,
                                 .files = c_files.items,
                                 .flags = if (visibility_control != null) &.{
@@ -342,7 +349,7 @@ pub fn CodeGenerator(
                                     "--std=c++17",
                                 },
                             });
-                            self.artifact.linkLibCpp();
+                            self.artifact.root_module.link_libcpp = true;
                         },
                         .header_only => {},
                     }

@@ -19,20 +19,11 @@ const builtin = @import("builtin");
 //  -T the template directory for the generator
 //  -B the python executable to run with
 //  -l if passed, include logging when in debug build
-var debug_allocator = std.heap.DebugAllocator(.{}).init;
-pub fn main() !u8 {
-    const gpa = if (builtin.mode == .Debug) debug_allocator.allocator() else std.heap.smp_allocator;
-    defer if (builtin.mode == .Debug) {
-        _ = debug_allocator.deinit();
-    };
+pub fn main(init: std.process.Init) !u8 {
 
-    var arena = std.heap.ArenaAllocator.init(gpa);
-    defer if (builtin.mode == .Debug) {
-        arena.deinit();
-    };
-    const a = arena.allocator();
+    const a = init.arena.allocator();
 
-    const args = try std.process.argsAlloc(a);
+    const args = try init.minimal.args.toSlice(a);
 
     var package_name: ?[]const u8 = null;
     var generator_name: ?[]const u8 = null;
@@ -61,7 +52,7 @@ pub fn main() !u8 {
         var it = std.mem.tokenizeAny(u8, arg[2..], ":");
         const idl = it.next() orelse return error.IdlTupleEmpty;
         const path = it.next() orelse return error.IdlTupleMissingDelimiter;
-        try idl_tuples.append(a, try std.fmt.allocPrint(arena.allocator(), "{s}:{s}", .{ path, idl }));
+        try idl_tuples.append(a, try std.fmt.allocPrint(a, "{s}:{s}", .{ path, idl }));
     } else if (std.mem.eql(u8, "-Y", arg[0..2])) {
         try type_description_tuples.append(a, arg[2..]);
     } else if (std.mem.eql(u8, "-I", arg[0..2])) {
@@ -95,10 +86,17 @@ pub fn main() !u8 {
         output_dir orelse return error.OutputDirNotProvided,
         generator_name orelse return error.GeneratorNameNotProvided,
     });
-    var output_file = try std.fs.createFileAbsolute(args_file_path, .{});
+//    var output_file = try std.fs.cwd().createFile(args_file_path, .{});
+    const dir_path = std.fs.path.dirname(args_file_path) orelse ".";
+    const file_name = std.fs.path.basename(args_file_path);
+
+    var dir = try std.Io.Dir.openDirAbsolute(init.io, dir_path, .{});
+    defer dir.close(init.io);
+
+    const output_file = try dir.createFile(init.io, file_name, .{});
     var output_file_buf: [4096]u8 = undefined;
-    defer output_file.close();
-    var json_writer = output_file.writer(&output_file_buf);
+    defer output_file.close(init.io);
+    var json_writer = output_file.writer(init.io, &output_file_buf);
 
     var stringify = std.json.Stringify{ .writer = &json_writer.interface };
     try stringify.write(.{
@@ -132,7 +130,6 @@ pub fn main() !u8 {
         }
     }
 
-    var child = std.process.Child.init(argv.items, arena.allocator());
 
     var pythonpath_string: std.ArrayList(u8) = .empty;
     if (python_path_args.items.len > 0) {
@@ -142,32 +139,27 @@ pub fn main() !u8 {
         // remove trailing :
         pythonpath_string.shrinkRetainingCapacity(pythonpath_string.items.len - 1);
     }
-    var env = std.process.EnvMap.init(a);
+    var env = init.environ_map;
     try env.put("PYTHONPATH", pythonpath_string.items);
-    child.env_map = &env;
+    var child = try std.process.spawn(init.io,.{ .argv = argv.items, 
+					     .environ_map = env,
+				 	     .stdin = .ignore,
+					     .stdout = if (logging) .inherit else .ignore,
+					     .stderr = if (logging) .inherit else .ignore,
+ });
 
     if (builtin.mode == .Debug and logging) {
         var debug: std.ArrayList(u8) = .empty;
         try debug.print(a, "PYTHONPATH={s} ", .{pythonpath_string.items});
-        for (child.argv) |arg| {
+        for (argv.items) |arg| {
             try debug.print(a, "{s} ", .{arg});
         }
         std.log.info("I'm going to run this command: {s}", .{debug.items});
     }
 
-    child.stdin_behavior = .Ignore;
 
-    if (logging) {
-        child.stdout_behavior = .Inherit;
-        child.stderr_behavior = .Inherit;
-    } else {
-        child.stdout_behavior = .Ignore;
-        child.stderr_behavior = .Ignore;
-    }
-
-    try child.spawn();
-    switch (try child.wait()) {
-        .Exited => |val| return val,
+    switch (try child.wait(init.io)) {
+        .exited => |val| return val,
         else => return error.ChildDidNotExit,
     }
     unreachable;

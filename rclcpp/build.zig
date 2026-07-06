@@ -84,7 +84,7 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps, build_deps: B
     }
 
     // Add the parent directory to be sure that the file structuree is captured
-    rclcpp.addIncludePath(logging_output.dirname().dirname());
+    rclcpp.root_module.addIncludePath(logging_output.dirname().dirname());
     rclcpp.installHeader(logging_output, "rclcpp/logging.hpp");
 
     const interfaces = &.{
@@ -132,8 +132,8 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps, build_deps: B
         const interface_output = interface_step.addOutputFileArg(interface_output_arg);
 
         // Add the parent directory to be sure that the file structuree is captured
-        rclcpp.addIncludePath(interface_output.dirname().dirname().dirname());
-        rclcpp.installHeader(interface_output, std.mem.trimLeft(u8, interface_output_arg, "include/"));
+        rclcpp.root_module.addIncludePath(interface_output.dirname().dirname().dirname());
+        rclcpp.installHeader(interface_output, std.mem.trimStart(u8, interface_output_arg, "include/"));
 
         const get_command_template =
             \\import sys
@@ -164,20 +164,20 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps, build_deps: B
         const get_output = get_step.addOutputFileArg(get_output_arg);
 
         // Add the parent directory to be sure that the file structuree is captured
-        rclcpp.addIncludePath(get_output.dirname().dirname().dirname());
-        rclcpp.installHeader(get_output, std.mem.trimLeft(u8, get_output_arg, "include/"));
+        rclcpp.root_module.addIncludePath(get_output.dirname().dirname().dirname());
+        rclcpp.installHeader(get_output, std.mem.trimStart(u8, get_output_arg, "include/"));
     }
 
     zigros.linkDependencyStructForwardIncludes(rclcpp, deps, .cpp);
 
-    rclcpp.addIncludePath(upstream.path("rclcpp/include"));
+    rclcpp.root_module.addIncludePath(upstream.path("rclcpp/include"));
     rclcpp.installHeadersDirectory(
         upstream.path("rclcpp/include"),
         "",
         .{ .include_extensions = &.{ ".h", ".hpp" } },
     );
 
-    rclcpp.addCSourceFiles(.{
+    rclcpp.root_module.addCSourceFiles(.{
         .root = upstream.path("rclcpp/src/rclcpp"),
         .files = &.{
             "any_executable.cpp",

@@ -41,12 +41,14 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps) Artifacts {
         rcl_logging_interface.link_data_sections = true;
     }
 
-    rcl_logging_interface.linkLibC();
-    rcl_logging_interface.addIncludePath(upstream.path("rcl_logging_interface/include"));
+//    rcl_logging_interface.linkLibC();
+    rcl_logging_interface.root_module.link_libc = true;
+//    rcl_logging_interface.addIncludePath(upstream.path("rcl_logging_interface/include"));
+    rcl_logging_interface.root_module.addIncludePath(upstream.path("rcl_logging_interface/include"));
 
-    rcl_logging_interface.linkLibrary(deps.rcutils);
+    rcl_logging_interface.root_module.linkLibrary(deps.rcutils);
 
-    rcl_logging_interface.addCSourceFiles(.{
+    rcl_logging_interface.root_module.addCSourceFiles(.{
         .root = upstream.path("rcl_logging_interface"),
         .files = &.{
             "src/logging_dir.c",
@@ -78,14 +80,14 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps) Artifacts {
         rcl_logging_spdlog.link_data_sections = true;
     }
 
-    rcl_logging_spdlog.linkLibCpp();
-    rcl_logging_spdlog.addIncludePath(spdlog.path("include"));
+    rcl_logging_spdlog.root_module.link_libcpp = true;
+    rcl_logging_spdlog.root_module.addIncludePath(spdlog.path("include"));
 
-    rcl_logging_spdlog.linkLibrary(rcl_logging_interface);
-    rcl_logging_spdlog.linkLibrary(deps.rcutils);
-    rcl_logging_spdlog.linkLibrary(deps.rcpputils);
+    rcl_logging_spdlog.root_module.linkLibrary(rcl_logging_interface);
+    rcl_logging_spdlog.root_module.linkLibrary(deps.rcutils);
+    rcl_logging_spdlog.root_module.linkLibrary(deps.rcpputils);
 
-    rcl_logging_spdlog.addCSourceFiles(.{
+    rcl_logging_spdlog.root_module.addCSourceFiles(.{
         .root = upstream.path("rcl_logging_spdlog"),
         .files = &.{
             "src/rcl_logging_spdlog.cpp",

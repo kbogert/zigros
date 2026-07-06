@@ -111,12 +111,16 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps, build_deps: B
         rosidl_runtime_c.link_data_sections = true;
     }
 
-    rosidl_runtime_c.linkLibC();
-    rosidl_runtime_c.linkLibrary(deps.rcutils);
-    rosidl_runtime_c.addIncludePath(rosidl_typesupport_interface.getDirectory());
-    rosidl_runtime_c.addIncludePath(upstream.path("rosidl_runtime_c/include"));
+//    rosidl_runtime_c.linkLibC();
+    rosidl_runtime_c.root_module.link_libc = true;
+//    rosidl_runtime_c.linkLibrary(deps.rcutils);
+    rosidl_runtime_c.root_module.linkLibrary(deps.rcutils);
+//    rosidl_runtime_c.addIncludePath(rosidl_typesupport_interface.getDirectory());
+//    rosidl_runtime_c.addIncludePath(upstream.path("rosidl_runtime_c/include"));
+    rosidl_runtime_c.root_module.addIncludePath(rosidl_typesupport_interface.getDirectory());
+    rosidl_runtime_c.root_module.addIncludePath(upstream.path("rosidl_runtime_c/include"));
 
-    rosidl_runtime_c.addCSourceFiles(.{
+    rosidl_runtime_c.root_module.addCSourceFiles(.{
         .root = upstream.path("rosidl_runtime_c"),
         .files = &.{
             "src/message_type_support.c",
@@ -178,15 +182,15 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps, build_deps: B
         rosidl_typesupport_introspection_c.link_data_sections = true;
     }
 
-    rosidl_typesupport_introspection_c.linkLibC();
+    rosidl_typesupport_introspection_c.root_module.link_libcpp = true;
 
-    rosidl_typesupport_introspection_c.linkLibrary(rosidl_runtime_c);
-    rosidl_typesupport_introspection_c.addIncludePath(rosidl_typesupport_interface.getDirectory());
-    rosidl_typesupport_introspection_c.addIncludePath(upstream.path("rosidl_typesupport_introspection_c/include"));
+    rosidl_typesupport_introspection_c.root_module.linkLibrary(rosidl_runtime_c);
+    rosidl_typesupport_introspection_c.root_module.addIncludePath(rosidl_typesupport_interface.getDirectory());
+    rosidl_typesupport_introspection_c.root_module.addIncludePath(upstream.path("rosidl_typesupport_introspection_c/include"));
 
     rosidl_typesupport_introspection_c.step.dependOn(&rosidl_typesupport_interface.step);
 
-    rosidl_typesupport_introspection_c.addCSourceFiles(.{
+    rosidl_typesupport_introspection_c.root_module.addCSourceFiles(.{
         .root = upstream.path("rosidl_typesupport_introspection_c"),
         .files = &.{
             "src/identifier.c",
@@ -216,16 +220,16 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps, build_deps: B
         rosidl_typesupport_introspection_cpp.link_data_sections = true;
     }
 
-    rosidl_typesupport_introspection_cpp.linkLibCpp();
+    rosidl_typesupport_introspection_cpp.root_module.link_libcpp = true;
 
-    rosidl_typesupport_introspection_cpp.linkLibrary(rosidl_runtime_c);
-    rosidl_typesupport_introspection_cpp.addIncludePath(rosidl_typesupport_interface.getDirectory());
-    rosidl_typesupport_introspection_cpp.addIncludePath(rosidl_runtime_cpp.getDirectory());
-    rosidl_typesupport_introspection_cpp.addIncludePath(upstream.path("rosidl_typesupport_introspection_cpp/include"));
+    rosidl_typesupport_introspection_cpp.root_module.linkLibrary(rosidl_runtime_c);
+    rosidl_typesupport_introspection_cpp.root_module.addIncludePath(rosidl_typesupport_interface.getDirectory());
+    rosidl_typesupport_introspection_cpp.root_module.addIncludePath(rosidl_runtime_cpp.getDirectory());
+    rosidl_typesupport_introspection_cpp.root_module.addIncludePath(upstream.path("rosidl_typesupport_introspection_cpp/include"));
 
     rosidl_typesupport_introspection_cpp.step.dependOn(&rosidl_runtime_cpp.step);
 
-    rosidl_typesupport_introspection_cpp.addCSourceFiles(.{
+    rosidl_typesupport_introspection_cpp.root_module.addCSourceFiles(.{
         .root = upstream.path("rosidl_typesupport_introspection_cpp"),
         .files = &.{
             "src/identifier.cpp",
@@ -304,14 +308,14 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps, build_deps: B
         rosidl_typesupport_c.link_data_sections = true;
     }
 
-    rosidl_typesupport_c.linkLibCpp();
-    rosidl_typesupport_c.linkLibrary(deps.rcutils);
-    rosidl_typesupport_c.linkLibrary(deps.rcpputils);
-    rosidl_typesupport_c.linkLibrary(rosidl_runtime_c);
-    rosidl_typesupport_c.addIncludePath(rosidl_typesupport_interface.getDirectory());
-    rosidl_typesupport_c.addIncludePath(typesupport_upstream.path("rosidl_typesupport_c/include"));
+    rosidl_typesupport_c.root_module.link_libcpp = true;
+    rosidl_typesupport_c.root_module.linkLibrary(deps.rcutils);
+    rosidl_typesupport_c.root_module.linkLibrary(deps.rcpputils);
+    rosidl_typesupport_c.root_module.linkLibrary(rosidl_runtime_c);
+    rosidl_typesupport_c.root_module.addIncludePath(rosidl_typesupport_interface.getDirectory());
+    rosidl_typesupport_c.root_module.addIncludePath(typesupport_upstream.path("rosidl_typesupport_c/include"));
 
-    rosidl_typesupport_c.addCSourceFiles(.{
+    rosidl_typesupport_c.root_module.addCSourceFiles(.{
         .root = typesupport_upstream.path("rosidl_typesupport_c"),
         .files = &.{
             "src/identifier.c",
@@ -319,7 +323,7 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps, build_deps: B
         .flags = &.{"-fvisibility=hidden"},
     });
 
-    rosidl_typesupport_c.addCSourceFiles(.{
+    rosidl_typesupport_c.root_module.addCSourceFiles(.{
         .root = typesupport_upstream.path("rosidl_typesupport_c"),
         .files = &.{
             "src/message_type_support_dispatch.cpp",
@@ -360,15 +364,15 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps, build_deps: B
         rosidl_typesupport_cpp.link_data_sections = true;
     }
 
-    rosidl_typesupport_cpp.linkLibCpp();
-    rosidl_typesupport_cpp.linkLibrary(deps.rcutils);
-    rosidl_typesupport_cpp.linkLibrary(deps.rcpputils);
-    rosidl_typesupport_cpp.linkLibrary(rosidl_runtime_c);
-    rosidl_typesupport_cpp.linkLibrary(rosidl_typesupport_c);
-    rosidl_typesupport_cpp.addIncludePath(rosidl_typesupport_interface.getDirectory());
-    rosidl_typesupport_cpp.addIncludePath(typesupport_upstream.path("rosidl_typesupport_cpp/include"));
+    rosidl_typesupport_cpp.root_module.link_libcpp = true;
+    rosidl_typesupport_cpp.root_module.linkLibrary(deps.rcutils);
+    rosidl_typesupport_cpp.root_module.linkLibrary(deps.rcpputils);
+    rosidl_typesupport_cpp.root_module.linkLibrary(rosidl_runtime_c);
+    rosidl_typesupport_cpp.root_module.linkLibrary(rosidl_typesupport_c);
+    rosidl_typesupport_cpp.root_module.addIncludePath(rosidl_typesupport_interface.getDirectory());
+    rosidl_typesupport_cpp.root_module.addIncludePath(typesupport_upstream.path("rosidl_typesupport_cpp/include"));
 
-    rosidl_typesupport_cpp.addCSourceFiles(.{
+    rosidl_typesupport_cpp.root_module.addCSourceFiles(.{
         .root = typesupport_upstream.path("rosidl_typesupport_cpp"),
         .files = &.{
             "src/identifier.cpp",
@@ -426,13 +430,13 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps, build_deps: B
         rosidl_dynamic_typesupport.link_data_sections = true;
     }
 
-    rosidl_dynamic_typesupport.linkLibC();
-    rosidl_dynamic_typesupport.linkLibrary(deps.rcutils);
-    rosidl_dynamic_typesupport.linkLibrary(rosidl_runtime_c);
-    rosidl_dynamic_typesupport.addIncludePath(rosidl_typesupport_interface.getDirectory());
-    rosidl_dynamic_typesupport.addIncludePath(dynamic_typesupport_upstream.path("include"));
+    rosidl_dynamic_typesupport.root_module.link_libc = true;
+    rosidl_dynamic_typesupport.root_module.linkLibrary(deps.rcutils);
+    rosidl_dynamic_typesupport.root_module.linkLibrary(rosidl_runtime_c);
+    rosidl_dynamic_typesupport.root_module.addIncludePath(rosidl_typesupport_interface.getDirectory());
+    rosidl_dynamic_typesupport.root_module.addIncludePath(dynamic_typesupport_upstream.path("include"));
 
-    rosidl_dynamic_typesupport.addCSourceFiles(.{
+    rosidl_dynamic_typesupport.root_module.addCSourceFiles(.{
         .root = dynamic_typesupport_upstream.path(""),
         .files = &.{
             "src/api/serialization_support.c",

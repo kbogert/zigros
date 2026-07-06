@@ -19,7 +19,8 @@ pub fn build(b: *std.Build) void {
         }),
     });
 
-    pub_sub_node.want_lto = true;
+//    pub_sub_node.want_lto = true;
+    pub_sub_node.lto = .full;
 
     //  The core ZigROS libraries will also set these flags if ReleaseSmall is used.
     if (optimize == .ReleaseSmall) {
@@ -33,35 +34,37 @@ pub fn build(b: *std.Build) void {
             .target = target,
             .optimize = optimize,
             .linkage = linkage,
-            .@"system-python" = false,
+            .@"system-python" = true,
         });
     // Ensure Lazy dependencies are all loaded
     if (b.graph.needed_lazy_dependencies.entries.len > 0) return;
 
-    pub_sub_node.linkLibCpp();
-    pub_sub_node.linkLibrary(zigros_dep.artifact("rmw_cyclonedds_cpp"));
-    pub_sub_node.linkLibrary(zigros_dep.artifact("rcl_logging_spdlog"));
-    pub_sub_node.linkLibrary(zigros_dep.artifact("rclcpp"));
+    pub_sub_node.root_module.link_libcpp = true;
+    pub_sub_node.root_module.linkLibrary(zigros_dep.artifact("rclcpp"));
     // The following isn't needed if you're only building statically
     // This seems to be a bug in dynamic library handling of zig, in that linking a .so does not bring along its own dependencies
     // This means we need to continue to include dependent .so files that get hit by the executable
     // The main goal of the zigros project is to provide easy static builds so troubleshooting this has been left to the user
     // PRs to fix dynamic libraries are welcome
     if (linkage == .dynamic) {
-        pub_sub_node.linkLibrary(zigros_dep.artifact("rcl_logging_interface"));
+        pub_sub_node.root_module.linkLibrary(zigros_dep.artifact("rcl_logging_interface"));
         // This seems extra cursed but couldn't seem to get linking spdlog against only the final exe to work
-        var rcl = zigros_dep.artifact("rcl");
-        rcl.linkLibrary(zigros_dep.artifact("rcl_logging_spdlog"));
+//        var rcl = zigros_dep.artifact("rcl");
+//        rcl.linkLibrary(zigros_dep.artifact("rcl_logging_spdlog"));
 
-        pub_sub_node.linkLibrary(zigros_dep.artifact("rcl"));
-        pub_sub_node.linkLibrary(zigros_dep.artifact("rcutils"));
-        pub_sub_node.linkLibrary(zigros_dep.artifact("rmw"));
-        pub_sub_node.linkLibrary(zigros_dep.artifact("libstatistics_collector"));
-        pub_sub_node.linkLibrary(zigros_dep.artifact("statistics_msgs_cpp"));
+        pub_sub_node.root_module.linkLibrary(zigros_dep.artifact("rcl"));
+        pub_sub_node.root_module.linkLibrary(zigros_dep.artifact("rcutils"));
+        pub_sub_node.root_module.linkLibrary(zigros_dep.artifact("rmw"));
+        pub_sub_node.root_module.linkLibrary(zigros_dep.artifact("libstatistics_collector"));
+        pub_sub_node.root_module.linkLibrary(zigros_dep.artifact("statistics_msgs_cpp"));
+    } else {
+        pub_sub_node.root_module.linkLibrary(zigros_dep.artifact("rmw_cyclonedds_cpp"));
+        pub_sub_node.root_module.linkLibrary(zigros_dep.artifact("rcl_logging_spdlog"));
+
     }
 
-    pub_sub_node.addIncludePath(b.path("include"));
-    pub_sub_node.addCSourceFiles(.{
+    pub_sub_node.root_module.addIncludePath(b.path("include"));
+    pub_sub_node.root_module.addCSourceFiles(.{
         .root = b.path("src"),
         .files = &.{
             "main.cpp",
@@ -91,7 +94,7 @@ pub fn build(b: *std.Build) void {
     // the example interface builds a service, so service_msgs is required
     interface.addDependency("service_msgs", zigros.extractInterface(zigros_dep, "service_msgs"));
 
-    pub_sub_node.linkLibrary(interface.artifacts.cpp);
+    pub_sub_node.root_module.linkLibrary(interface.artifacts.cpp);
 
     b.installArtifact(pub_sub_node);
     if (linkage == .dynamic) {

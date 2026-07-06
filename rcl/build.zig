@@ -47,16 +47,18 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps) Artifacts {
         .linkage = linkage,
     });
 
-    yaml_param_parser.linkLibC();
+//    yaml_param_parser.linkLibC();
+    yaml_param_parser.root_module.link_libc = true;
 
-    yaml_param_parser.addIncludePath(upstream.path("rcl_yaml_param_parser/include"));
+//    yaml_param_parser.addIncludePath(upstream.path("rcl_yaml_param_parser/include"));
+    yaml_param_parser.root_module.addIncludePath(upstream.path("rcl_yaml_param_parser/include"));
     yaml_param_parser.installHeadersDirectory(
         upstream.path("rcl_yaml_param_parser/include"),
         "",
         .{},
     );
 
-    yaml_param_parser.addCSourceFiles(.{
+    yaml_param_parser.root_module.addCSourceFiles(.{
         .root = upstream.path("rcl_yaml_param_parser"),
         .files = &.{
             "src/add_to_arrays.c",
@@ -70,10 +72,10 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps) Artifacts {
             "-fvisibility=hidden",
         },
     });
-    yaml_param_parser.linkLibrary(deps.rmw);
+    yaml_param_parser.root_module.linkLibrary(deps.rmw);
 
-    yaml_param_parser.linkLibrary(deps.yaml);
-    yaml_param_parser.linkLibrary(deps.rcutils);
+    yaml_param_parser.root_module.linkLibrary(deps.yaml);
+    yaml_param_parser.root_module.linkLibrary(deps.rcutils);
     b.installArtifact(yaml_param_parser);
 
     var rcl = b.addLibrary(.{
@@ -86,17 +88,17 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps) Artifacts {
         .linkage = linkage,
     });
 
-    rcl.addIncludePath(deps.tracetools);
+    rcl.root_module.addIncludePath(deps.tracetools);
 
-    rcl.addIncludePath(upstream.path("rcl/include"));
-    rcl.addIncludePath(upstream.path("rcl/src"));
+    rcl.root_module.addIncludePath(upstream.path("rcl/include"));
+    rcl.root_module.addIncludePath(upstream.path("rcl/src"));
     rcl.installHeadersDirectory(upstream.path("rcl/include"), "", .{});
 
     zigros.linkDependencyStructForwardIncludes(rcl, deps, .c);
-    rcl.linkLibrary(yaml_param_parser);
+    rcl.root_module.linkLibrary(yaml_param_parser);
     rcl.installLibraryHeaders(yaml_param_parser);
 
-    rcl.addCSourceFiles(.{
+    rcl.root_module.addCSourceFiles(.{
         .root = upstream.path("rcl/src/rcl"),
         .files = &.{
             "arguments.c",

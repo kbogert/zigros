@@ -69,14 +69,15 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps, build_deps: B
     const logging_output = python_step.addOutputFileArg("include/rcutils/logging_macros.h");
     lib.step.dependOn(&python_step.step);
 
-    lib.linkLibC();
-    lib.addIncludePath(upstream.path("include"));
+//    lib.linkLibC();
+    lib.root_module.link_libc = true;
+    lib.root_module.addIncludePath(upstream.path("include"));
 
     const time = switch (target.result.os.tag) {
         .windows => "src/time_win32.c",
         else => "src/time_unix.c",
     };
-    lib.addCSourceFiles(.{
+    lib.root_module.addCSourceFiles(.{
         .root = upstream.path(""),
         .files = &.{
             "src/allocator.c",
@@ -113,7 +114,7 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps, build_deps: B
     // however when enabling this across the board,
     // rcutils strerror.c tries to use the gnu version of strerror_r which musl doesn't seem to support.
     // To get around this, we define _GNU_SOURCE only for process.c
-    lib.addCSourceFiles(.{
+    lib.root_module.addCSourceFiles(.{
         .root = upstream.path(""),
         .files = &.{
             "src/process.c",
@@ -124,7 +125,7 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps, build_deps: B
     // Add the parent directory to be sure that the file structuree is captured
     // This forces it to show up as "rcutils/logging_macro.h" instead of just "logging_macro.h"
     // Seems to work more consistently
-    lib.addIncludePath(logging_output.dirname().dirname());
+    lib.root_module.addIncludePath(logging_output.dirname().dirname());
     lib.installHeader(logging_output, "rcutils/logging_macros.h");
 
     lib.installHeadersDirectory(

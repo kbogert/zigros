@@ -52,8 +52,10 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps) *Compile {
         lib.link_data_sections = true;
     }
 
-    lib.linkLibCpp();
-    lib.addIncludePath(upstream.path("include"));
+//    lib.linkLibCpp();
+    lib.root_module.link_libcpp = true;
+//    lib.addIncludePath(upstream.path("include"));
+    lib.root_module.addIncludePath(upstream.path("include"));
     lib.installHeadersDirectory(
         upstream.path("include"),
         "",
@@ -62,7 +64,7 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps) *Compile {
 
     zigros.linkDependencyStruct(lib.root_module, deps, .cpp);
 
-    lib.addCSourceFiles(.{
+    lib.root_module.addCSourceFiles(.{
         .root = upstream.path("src"),
         .files = &.{
             "libstatistics_collector/collector/collector.cpp",

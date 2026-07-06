@@ -174,14 +174,14 @@ pub fn create(
         }),
     };
 
-    to_return.artifacts.c.linkLibrary(deps.rcutils);
-    to_return.artifacts.c.linkLibrary(deps.rosidl_runtime_c);
-    to_return.artifacts.c.linkLibrary(deps.rosidl_typesupport_c);
-    to_return.artifacts.c.linkLibrary(deps.rosidl_typesupport_introspection_c);
+    to_return.artifacts.c.root_module.linkLibrary(deps.rcutils);
+    to_return.artifacts.c.root_module.linkLibrary(deps.rosidl_runtime_c);
+    to_return.artifacts.c.root_module.linkLibrary(deps.rosidl_typesupport_c);
+    to_return.artifacts.c.root_module.linkLibrary(deps.rosidl_typesupport_introspection_c);
 
-    to_return.artifacts.cpp.addIncludePath(deps.rosidl_runtime_cpp);
-    to_return.artifacts.cpp.linkLibrary(deps.rosidl_typesupport_cpp);
-    to_return.artifacts.cpp.linkLibrary(deps.rosidl_typesupport_introspection_cpp);
+    to_return.artifacts.cpp.root_module.addIncludePath(deps.rosidl_runtime_cpp);
+    to_return.artifacts.cpp.root_module.linkLibrary(deps.rosidl_typesupport_cpp);
+    to_return.artifacts.cpp.root_module.linkLibrary(deps.rosidl_typesupport_introspection_cpp);
 
     to_return.generator_c = RosidlGeneratorC.create(
         b,
@@ -259,44 +259,44 @@ pub fn create(
         "-A--typesupports rosidl_typesupport_introspection_cpp",
     );
 
-    to_return.artifacts.c.linkLibrary(deps.rcutils);
-    to_return.artifacts.c.addIncludePath(deps.rosidl_typesupport_interface);
-    to_return.artifacts.c.linkLibrary(deps.rosidl_runtime_c);
-    to_return.artifacts.c.linkLibrary(deps.rosidl_typesupport_c);
-    to_return.artifacts.c.linkLibrary(deps.rosidl_typesupport_introspection_c);
+    to_return.artifacts.c.root_module.linkLibrary(deps.rcutils);
+    to_return.artifacts.c.root_module.addIncludePath(deps.rosidl_typesupport_interface);
+    to_return.artifacts.c.root_module.linkLibrary(deps.rosidl_runtime_c);
+    to_return.artifacts.c.root_module.linkLibrary(deps.rosidl_typesupport_c);
+    to_return.artifacts.c.root_module.linkLibrary(deps.rosidl_typesupport_introspection_c);
     to_return.artifacts.c.installLibraryHeaders(deps.rosidl_typesupport_introspection_c);
-    to_return.artifacts.c.linkLibC();
+    to_return.artifacts.c.root_module.link_libc = true;
 
     // Include all generated headers and flag for install
-    to_return.artifacts.c.addIncludePath(to_return.generator_c.generator_output);
+    to_return.artifacts.c.root_module.addIncludePath(to_return.generator_c.generator_output);
     to_return.artifacts.c.installHeadersDirectory(to_return.generator_c.generator_output, "", .{ .include_extensions = &.{ ".h", ".hpp" } });
-    to_return.artifacts.c.addConfigHeader(to_return.generator_c.visibility_control_header);
+    to_return.artifacts.c.root_module.addConfigHeader(to_return.generator_c.visibility_control_header);
     to_return.artifacts.c.installConfigHeader(to_return.generator_c.visibility_control_header);
-    to_return.artifacts.c.addIncludePath(to_return.typesupport_c.generator_output);
+    to_return.artifacts.c.root_module.addIncludePath(to_return.typesupport_c.generator_output);
     to_return.artifacts.c.installHeadersDirectory(to_return.typesupport_c.generator_output, "", .{ .include_extensions = &.{ ".h", ".hpp" } });
-    to_return.artifacts.c.addIncludePath(to_return.typesupport_introspection_c.generator_output);
+    to_return.artifacts.c.root_module.addIncludePath(to_return.typesupport_introspection_c.generator_output);
     to_return.artifacts.c.installHeadersDirectory(to_return.typesupport_introspection_c.generator_output, "", .{ .include_extensions = &.{ ".h", ".hpp" } });
-    to_return.artifacts.c.addConfigHeader(to_return.typesupport_introspection_c.visibility_control_header);
+    to_return.artifacts.c.root_module.addConfigHeader(to_return.typesupport_introspection_c.visibility_control_header);
     to_return.artifacts.c.installConfigHeader(to_return.typesupport_introspection_c.visibility_control_header);
 
     // Since the cpp interface generator is header only, we can add the lazy paths up front.
-    to_return.artifacts.cpp.addIncludePath(to_return.generator_cpp.generator_output);
+    to_return.artifacts.cpp.root_module.addIncludePath(to_return.generator_cpp.generator_output);
     to_return.artifacts.c.installHeadersDirectory(to_return.generator_cpp.generator_output, "", .{ .include_extensions = &.{ ".h", ".hpp" } });
-    to_return.artifacts.c.addConfigHeader(to_return.generator_cpp.visibility_control_header);
+    to_return.artifacts.c.root_module.addConfigHeader(to_return.generator_cpp.visibility_control_header);
     to_return.artifacts.c.installConfigHeader(to_return.generator_cpp.visibility_control_header);
-    to_return.artifacts.c.addIncludePath(to_return.typesupport_cpp.generator_output);
+    to_return.artifacts.c.root_module.addIncludePath(to_return.typesupport_cpp.generator_output);
     to_return.artifacts.c.installHeadersDirectory(to_return.typesupport_cpp.generator_output, "", .{ .include_extensions = &.{ ".h", ".hpp" } });
-    to_return.artifacts.c.addIncludePath(to_return.typesupport_introspection_cpp.generator_output);
+    to_return.artifacts.c.root_module.addIncludePath(to_return.typesupport_introspection_cpp.generator_output);
     to_return.artifacts.c.installHeadersDirectory(to_return.typesupport_introspection_cpp.generator_output, "", .{ .include_extensions = &.{ ".h", ".hpp" } });
 
-    to_return.artifacts.cpp.linkLibrary(deps.rcutils);
-    to_return.artifacts.cpp.addIncludePath(deps.rosidl_typesupport_interface);
-    to_return.artifacts.cpp.linkLibrary(deps.rosidl_runtime_c);
-    to_return.artifacts.cpp.addIncludePath(deps.rosidl_runtime_cpp);
-    to_return.artifacts.cpp.linkLibrary(deps.rosidl_typesupport_cpp);
-    to_return.artifacts.cpp.linkLibrary(deps.rosidl_typesupport_introspection_cpp);
+    to_return.artifacts.cpp.root_module.linkLibrary(deps.rcutils);
+    to_return.artifacts.cpp.root_module.addIncludePath(deps.rosidl_typesupport_interface);
+    to_return.artifacts.cpp.root_module.linkLibrary(deps.rosidl_runtime_c);
+    to_return.artifacts.cpp.root_module.addIncludePath(deps.rosidl_runtime_cpp);
+    to_return.artifacts.cpp.root_module.linkLibrary(deps.rosidl_typesupport_cpp);
+    to_return.artifacts.cpp.root_module.linkLibrary(deps.rosidl_typesupport_introspection_cpp);
 
-    to_return.artifacts.cpp.linkLibrary(to_return.artifacts.c);
+    to_return.artifacts.cpp.root_module.linkLibrary(to_return.artifacts.c);
     to_return.artifacts.cpp.installLibraryHeaders(to_return.artifacts.c);
 
     if (compile_args.optimize == .ReleaseSmall and compile_args.linkage == .static) {
@@ -382,9 +382,9 @@ pub fn addInterfaces(
 pub fn addDependency(self: *RosidlGenerator, name: []const u8, dependency: Interface) void {
     self.type_description.addIncludePath(name, dependency.share);
 
-    self.artifacts.c.linkLibrary(dependency.c);
+    self.artifacts.c.root_module.linkLibrary(dependency.c);
     self.artifacts.c.installLibraryHeaders(dependency.c);
-    self.artifacts.cpp.linkLibrary(dependency.cpp);
+    self.artifacts.cpp.root_module.linkLibrary(dependency.cpp);
     self.artifacts.cpp.installLibraryHeaders(dependency.cpp);
 }
 
