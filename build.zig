@@ -253,14 +253,10 @@ pub fn build(b: *std.Build) void {
         // For building rclcpp as a shared library a patch was needed for how visibility control is handled.
         // My best guess is that this is an issue with Clang? though I did not spend much time troubleshooting this.
         // See the rclcpp visibility control repo for more details
-//        .rclcpp = if (compile_args.linkage == .static) b.lazyDependency("rclcpp", .{}) orelse blk: {
-//            lazy_deps_needed = true;
-//            break :blk undefined;
-//        } else b.lazyDependency("rclcpp_visibility_control", .{}) orelse blk: {
-//            lazy_deps_needed = true;
-//            break :blk undefined;
-//        },
-        .rclcpp = b.lazyDependency("rclcpp", .{}) orelse blk: {
+        .rclcpp = if (compile_args.linkage == .static) b.lazyDependency("rclcpp", .{}) orelse blk: {
+            lazy_deps_needed = true;
+            break :blk undefined;
+        } else b.lazyDependency("rclcpp_visibility_control", .{}) orelse blk: {
             lazy_deps_needed = true;
             break :blk undefined;
         },

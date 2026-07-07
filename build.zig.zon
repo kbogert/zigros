@@ -90,12 +90,12 @@
             .hash = "N-V-__8AAJatCADp2QPDFq8wzBG--OTM2oVMdj3kk5FLvnk0",
         },
         .cyclonedds = .{
-            .url = "https://github.com/zig-robotics/cyclonedds/archive/tags/0.10.5.tar.gz",
-            .hash = "cyclonedds-0.10.5-VJFfyyI6AADru0dTKFhIVjebuuArgt68TI77ARc1_qD8",
+            .url = "git+https://github.com/kbogert/cyclonedds#a737103240519c5c32c30589f8ce111742fd1fe5",
+            .hash = "cyclonedds-0.10.5-VJFfyyQ7AAA6Bl8-no8zkUTCBEmmdmCT7X4F72UAKsXd",
         },
         .yaml = .{
-            .url = "https://github.com/zig-robotics/libyaml/archive/tags/0.2.5.tar.gz",
-            .hash = "yaml-0.2.5--LGJNH0IAAD6ezzyKSkd6ZY7dgS593rcMWMPsJOYdE0v",
+            .url = "git+https://github.com/kbogert/libyaml#e97b03e604c11b0705d67bd324880e10285ac716",
+            .hash = "yaml-0.2.5--LGJNLMIAADLncCzI9aRmNuNprg28_F3LDApfJtskJ88",
         },
         .spdlog = .{
             .url = "https://github.com/gabime/spdlog/archive/tags/v1.14.1.tar.gz",

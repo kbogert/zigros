@@ -10,6 +10,12 @@ pub fn build(b: *std.Build) void {
         "Specify static or dynamic linkage",
     ) orelse .static;
 
+    const system_python = b.option(
+        bool,
+        "system-python",
+        "If specified, use the system python and python dependencies instead of building python from source. This will save some time on first build, but adds system dependencies outside of zigs control.",
+    ) orelse false;
+
     var pub_sub_node = b.addExecutable(.{
         .name = "node",
         .root_module = b.createModule(.{
@@ -34,13 +40,14 @@ pub fn build(b: *std.Build) void {
             .target = target,
             .optimize = optimize,
             .linkage = linkage,
-            .@"system-python" = true,
+            .@"system-python" = system_python,
         });
     // Ensure Lazy dependencies are all loaded
     if (b.graph.needed_lazy_dependencies.entries.len > 0) return;
 
     pub_sub_node.root_module.link_libcpp = true;
     pub_sub_node.root_module.linkLibrary(zigros_dep.artifact("rclcpp"));
+    pub_sub_node.root_module.linkLibrary(zigros_dep.artifact("rmw_cyclonedds_cpp"));
     // The following isn't needed if you're only building statically
     // This seems to be a bug in dynamic library handling of zig, in that linking a .so does not bring along its own dependencies
     // This means we need to continue to include dependent .so files that get hit by the executable
@@ -58,7 +65,6 @@ pub fn build(b: *std.Build) void {
         pub_sub_node.root_module.linkLibrary(zigros_dep.artifact("libstatistics_collector"));
         pub_sub_node.root_module.linkLibrary(zigros_dep.artifact("statistics_msgs_cpp"));
     } else {
-        pub_sub_node.root_module.linkLibrary(zigros_dep.artifact("rmw_cyclonedds_cpp"));
         pub_sub_node.root_module.linkLibrary(zigros_dep.artifact("rcl_logging_spdlog"));
 
     }
