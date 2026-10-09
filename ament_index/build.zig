@@ -22,7 +22,7 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs) *Compile {
         .linkage = linkage,
     });
 
-    if (optimize == .ReleaseSmall and linkage == .static) {
+    if (optimize == .small and linkage == .static) {
         ament_index_cpp.link_function_sections = true;
         ament_index_cpp.link_data_sections = true;
     }

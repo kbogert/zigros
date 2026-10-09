@@ -299,7 +299,7 @@ pub fn create(
     to_return.artifacts.cpp.root_module.linkLibrary(to_return.artifacts.c);
     to_return.artifacts.cpp.installLibraryHeaders(to_return.artifacts.c);
 
-    if (compile_args.optimize == .ReleaseSmall and compile_args.linkage == .static) {
+    if (compile_args.optimize == .small and compile_args.linkage == .static) {
         to_return.artifacts.c.link_function_sections = true;
         to_return.artifacts.c.link_data_sections = true;
         to_return.artifacts.cpp.link_function_sections = true;

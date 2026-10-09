@@ -36,7 +36,7 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps) Artifacts {
         .linkage = linkage,
     });
 
-    if (optimize == .ReleaseSmall and linkage == .static) {
+    if (optimize == .small and linkage == .static) {
         rcl_logging_interface.link_function_sections = true;
         rcl_logging_interface.link_data_sections = true;
     }
@@ -75,7 +75,7 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps) Artifacts {
         .linkage = linkage,
     });
 
-    if (optimize == .ReleaseSmall and linkage == .static) {
+    if (optimize == .small and linkage == .static) {
         rcl_logging_spdlog.link_function_sections = true;
         rcl_logging_spdlog.link_data_sections = true;
     }

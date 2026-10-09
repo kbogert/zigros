@@ -129,7 +129,7 @@ pub fn createInterface(
     name: []const u8,
     compile_args: zigros.CompileArgs,
 ) ?*RosidlGenerator {
-    const system_python = if (dep.builder.user_input_options.get(system_python_arg_name)) |option| switch (option.value) {
+    const system_python = if (dep.builder.user_input_options.get(system_python_arg_name)) |option| switch (option) {
         .flag => true,
         .scalar => |s| std.mem.eql(u8, s, "true"),
         else => system_python_default,

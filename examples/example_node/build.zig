@@ -21,7 +21,7 @@ pub fn build(b: *std.Build) void {
         .root_module = b.createModule(.{
             .target = target,
             .optimize = optimize,
-            .strip = if (optimize == .Debug) false else true,
+            .strip = if (optimize == .debug) false else true,
         }),
     });
 
@@ -29,7 +29,7 @@ pub fn build(b: *std.Build) void {
     pub_sub_node.lto = .full;
 
     //  The core ZigROS libraries will also set these flags if ReleaseSmall is used.
-    if (optimize == .ReleaseSmall) {
+    if (optimize == .small) {
         pub_sub_node.link_function_sections = true;
         pub_sub_node.link_data_sections = true;
         pub_sub_node.link_gc_sections = true;
@@ -47,7 +47,6 @@ pub fn build(b: *std.Build) void {
 
     pub_sub_node.root_module.link_libcpp = true;
     pub_sub_node.root_module.linkLibrary(zigros_dep.artifact("rclcpp"));
-    pub_sub_node.root_module.linkLibrary(zigros_dep.artifact("rmw_cyclonedds_cpp"));
     // The following isn't needed if you're only building statically
     // This seems to be a bug in dynamic library handling of zig, in that linking a .so does not bring along its own dependencies
     // This means we need to continue to include dependent .so files that get hit by the executable
@@ -66,6 +65,7 @@ pub fn build(b: *std.Build) void {
         pub_sub_node.root_module.linkLibrary(zigros_dep.artifact("statistics_msgs_cpp"));
     } else {
         pub_sub_node.root_module.linkLibrary(zigros_dep.artifact("rcl_logging_spdlog"));
+        pub_sub_node.root_module.linkLibrary(zigros_dep.artifact("rmw_cyclonedds_cpp"));
 
     }
 

@@ -56,7 +56,7 @@ pub fn main(init: std.process.Init) !u8 {
         python = arg[2..];
     } else if (std.mem.eql(u8, "-l", arg[0..2])) {
         logging = true;
-        if (builtin.mode != .Debug) {
+        if (builtin.mode != .debug) {
             std.log.info("Logging is set to true but build mode is not debug. Switch to debug to see logs.", .{});
         }
     };
@@ -109,7 +109,7 @@ pub fn main(init: std.process.Init) !u8 {
                                              .stderr = if (logging) .inherit else .ignore,
     });
 
-    if (builtin.mode == .Debug and logging) {
+    if (builtin.mode == .debug and logging) {
         var debug: std.ArrayList(u8) = .empty;
         try debug.print(a, "PYTHONPATH={s} ", .{pythonpath_string.items});
         for (child_argv) |arg| {

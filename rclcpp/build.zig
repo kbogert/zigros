@@ -78,7 +78,7 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps, build_deps: B
         .linkage = linkage,
     });
 
-    if (optimize == .ReleaseSmall and linkage == .static) {
+    if (optimize == .small and linkage == .static) {
         rclcpp.link_function_sections = true;
         rclcpp.link_data_sections = true;
     }

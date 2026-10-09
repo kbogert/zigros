@@ -30,7 +30,7 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps) *Compile {
         .linkage = linkage,
     });
 
-    if (optimize == .ReleaseSmall and linkage == .static) {
+    if (optimize == .small and linkage == .static) {
         lib.link_function_sections = true;
         lib.link_data_sections = true;
     }

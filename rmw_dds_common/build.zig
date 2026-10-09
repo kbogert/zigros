@@ -46,7 +46,7 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps, build_deps: B
         .linkage = linkage,
     });
 
-    if (optimize == .ReleaseSmall and linkage == .static) {
+    if (optimize == .small and linkage == .static) {
         rmw_dds_common.link_function_sections = true;
         rmw_dds_common.link_data_sections = true;
     }

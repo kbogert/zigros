@@ -106,7 +106,7 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps, build_deps: B
         .linkage = linkage,
     });
 
-    if (optimize == .ReleaseSmall and linkage == .static) {
+    if (optimize == .small and linkage == .static) {
         rosidl_runtime_c.link_function_sections = true;
         rosidl_runtime_c.link_data_sections = true;
     }
@@ -177,7 +177,7 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps, build_deps: B
         .linkage = linkage,
     });
 
-    if (optimize == .ReleaseSmall and linkage == .static) {
+    if (optimize == .small and linkage == .static) {
         rosidl_typesupport_introspection_c.link_function_sections = true;
         rosidl_typesupport_introspection_c.link_data_sections = true;
     }
@@ -215,7 +215,7 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps, build_deps: B
         .linkage = linkage,
     });
 
-    if (optimize == .ReleaseSmall and linkage == .static) {
+    if (optimize == .small and linkage == .static) {
         rosidl_typesupport_introspection_cpp.link_function_sections = true;
         rosidl_typesupport_introspection_cpp.link_data_sections = true;
     }
@@ -303,7 +303,7 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps, build_deps: B
         .linkage = linkage,
     });
 
-    if (optimize == .ReleaseSmall and linkage == .static) {
+    if (optimize == .small and linkage == .static) {
         rosidl_typesupport_c.link_function_sections = true;
         rosidl_typesupport_c.link_data_sections = true;
     }
@@ -359,7 +359,7 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps, build_deps: B
         .linkage = linkage,
     });
 
-    if (optimize == .ReleaseSmall and linkage == .static) {
+    if (optimize == .small and linkage == .static) {
         rosidl_typesupport_cpp.link_function_sections = true;
         rosidl_typesupport_cpp.link_data_sections = true;
     }
@@ -425,7 +425,7 @@ pub fn buildWithArgs(b: *std.Build, args: CompileArgs, deps: Deps, build_deps: B
         .linkage = linkage,
     });
 
-    if (optimize == .ReleaseSmall and linkage == .static) {
+    if (optimize == .small and linkage == .static) {
         rosidl_dynamic_typesupport.link_function_sections = true;
         rosidl_dynamic_typesupport.link_data_sections = true;
     }

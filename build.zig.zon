@@ -90,12 +90,12 @@
             .hash = "N-V-__8AAJatCADp2QPDFq8wzBG--OTM2oVMdj3kk5FLvnk0",
         },
         .cyclonedds = .{
-            .url = "git+https://github.com/kbogert/cyclonedds#a737103240519c5c32c30589f8ce111742fd1fe5",
-            .hash = "cyclonedds-0.10.5-VJFfyyQ7AAA6Bl8-no8zkUTCBEmmdmCT7X4F72UAKsXd",
+            .url = "git+https://github.com/kbogert/cyclonedds#f5b5c7913034eb08076cc04fac8b840cdf6ebe3b",
+            .hash = "cyclonedds-0.10.5-VJFfyx07AAD63MiGa-y9aHY81ru_t1ZkIhiuDA-s27b7",
         },
         .yaml = .{
-            .url = "git+https://github.com/kbogert/libyaml#e97b03e604c11b0705d67bd324880e10285ac716",
-            .hash = "yaml-0.2.5--LGJNLMIAADLncCzI9aRmNuNprg28_F3LDApfJtskJ88",
+            .url = "git+https://github.com/kbogert/libyaml#f84644a898d067158c112ad5457103e22a39e464",
+            .hash = "yaml-0.2.5--LGJNKwIAADYTrhYpzN30bMsEpKV3W0_Rri-51xB37DF",
         },
         .spdlog = .{
             .url = "https://github.com/gabime/spdlog/archive/tags/v1.14.1.tar.gz",
