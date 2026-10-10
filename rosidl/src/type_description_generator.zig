@@ -42,7 +42,11 @@ pub fn main(init: std.process.Init) !u8 {
         var it = std.mem.tokenizeAny(u8, arg[2..], ":");
         const idl = it.next() orelse return error.IdlTupleEmpty;
         const path = it.next() orelse return error.IdlTupleMissingDelimiter;
-        try idl_tuples.append(a, try std.fmt.allocPrint(a, "{s}:{s}", .{ path, idl }));
+
+        const absolute_path = try std.Io.Dir.realPathFileAlloc(.cwd(), init.io, path, a);
+        defer a.free(absolute_path);
+
+        try idl_tuples.append(a, try std.fmt.allocPrint(a, "{s}:{s}", .{ absolute_path, idl }));
     } else if (std.mem.eql(u8, "-I", arg[0..2])) {
         try include_paths.append(a, arg[2..]);
     } else if (std.mem.eql(u8, "-N", arg[0..2])) {
@@ -67,7 +71,7 @@ pub fn main(init: std.process.Init) !u8 {
     const dir_path = std.fs.path.dirname(args_file_path) orelse ".";
     const file_name = std.fs.path.basename(args_file_path);
 
-    var dir = try std.Io.Dir.openDirAbsolute(init.io, dir_path, .{});
+    var dir = try std.Io.Dir.openDir(.cwd(), init.io, dir_path, .{});
     defer dir.close(init.io);
 
     const output_file = try dir.createFile(init.io, file_name, .{});
